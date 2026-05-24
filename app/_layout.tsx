@@ -5,6 +5,7 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -32,6 +33,27 @@ export const unstable_settings = {
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
+// react-native-web logs a deprecation warning when a `pointerEvents` *prop* is
+// passed to View-like components (it prefers `style.pointerEvents`). Some
+// upstream dependencies still use the prop, so we filter just that message to
+// keep the console actionable during web development.
+if (__DEV__ && Platform.OS === "web") {
+  const g = globalThis as any;
+  if (!g.__kopiConsoleWarnPatched) {
+    g.__kopiConsoleWarnPatched = true;
+    const originalWarn = console.warn.bind(console);
+    console.warn = (...args) => {
+      if (
+        typeof args[0] === "string" &&
+        args[0].includes("props.pointerEvents is deprecated")
+      ) {
+        return;
+      }
+      originalWarn(...args);
+    };
+  }
+}
+
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     Inter_400Regular,
@@ -40,8 +62,11 @@ export default function RootLayout() {
     PlayfairDisplay_700Bold,
   });
 
-  const hasHydrated = useAppStore((s) => s.hasHydrated);
-  const ready = loaded && hasHydrated;
+  // Don’t block the UI on persisted-store hydration.
+  // If hydration fails (especially on web), gating here can leave the app
+  // permanently stuck behind the splash overlay.
+  useAppStore((s) => s.hasHydrated);
+  const ready = loaded;
 
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {

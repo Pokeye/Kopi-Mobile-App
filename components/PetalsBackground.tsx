@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
     Easing,
     interpolate,
@@ -137,7 +137,13 @@ export function PetalsBackground({
   }, [density, width]);
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View
+      {...(Platform.OS === "web" ? {} : { pointerEvents: "none" as const })}
+      style={[
+        StyleSheet.absoluteFill,
+        Platform.OS === "web" ? ({ pointerEvents: "none" } as any) : null,
+      ]}
+    >
       <View
         style={[
           StyleSheet.absoluteFill,

@@ -347,7 +347,13 @@ function SuccessOverlay() {
       style={StyleSheet.absoluteFill}
     >
       <View style={styles.successBackdrop} />
-      <View style={styles.successCenter} pointerEvents="none">
+      <View
+        {...(Platform.OS === "web" ? {} : { pointerEvents: "none" as const })}
+        style={[
+          styles.successCenter,
+          Platform.OS === "web" ? ({ pointerEvents: "none" } as any) : null,
+        ]}
+      >
         <Animated.View entering={FadeInDown.duration(360)}>
           <LinearGradient
             colors={BRAND.gradients.cream}

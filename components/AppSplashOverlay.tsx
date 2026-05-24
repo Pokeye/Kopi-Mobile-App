@@ -1,13 +1,13 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import Animated, {
-    Easing,
-    runOnJS,
-    useAnimatedStyle,
-    useSharedValue,
-    withDelay,
-    withTiming,
+  Easing,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
 } from "react-native-reanimated";
 
 import { FlowerArtwork } from "@/components/FlowerArtwork";
@@ -46,8 +46,13 @@ export function AppSplashOverlay({ ready }: { ready: boolean }) {
 
   return (
     <Animated.View
-      style={[StyleSheet.absoluteFill, style]}
-      pointerEvents="none"
+      {...(Platform.OS === "web" ? {} : { pointerEvents: "none" as const })}
+      style={[
+        StyleSheet.absoluteFill,
+        style,
+        // react-native-web: pointerEvents prop is deprecated; use style.pointerEvents.
+        Platform.OS === "web" ? ({ pointerEvents: "none" } as any) : null,
+      ]}
     >
       <LinearGradient
         colors={BRAND.gradients.cream}

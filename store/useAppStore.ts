@@ -1,6 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+// NOTE: Metro web currently serves a classic script bundle, so any `import.meta.*`
+// in dependencies can hard-crash the page during parse.
+// Zustand v5 ESM middleware uses `import.meta.env`, so we load the CJS build.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { createJSONStorage, persist } =
+  require("zustand/middleware") as typeof import("zustand/middleware");
 
 import { MOCK_NOTIFICATIONS } from "@/services/notifications";
 import type { CartItem, NotificationItem, Order } from "@/types/catalog";
@@ -60,7 +65,7 @@ type Actions = {
 export const useAppStore = create<State & Actions>()(
   persist(
     (set, get) => ({
-      hasHydrated: false,
+      hasHydrated: true,
       hasSeenOnboarding: false,
 
       themePreference: "system",
